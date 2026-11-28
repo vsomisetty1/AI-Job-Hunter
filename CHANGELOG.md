@@ -11,11 +11,14 @@ Versions follow the project phases until 1.0 (see PROJECT_STATE.md §13).
 - `REAL_WORLD_VALIDATION.md`: the Phase 11 deliverable template.
 
 ### Changed
-- Roadmap: the final product is end-to-end automation with minimal human intervention, on
-  your own PC, with AI through the Claude Pro subscription as far as possible. Phases:
-  11 real-usage validation, 12 email + calendar intelligence, 13 company intelligence,
-  14 Claude layer (Pro), 15 autonomy readiness, 16 autonomous applications, 17 closed-loop
-  optimization, 1.0, 18 Workday (PROJECT_STATE.md section 13, with an objectives-coverage table).
+- Roadmap to the finished product (upload a resume, set preferences, everything else
+  automatic, on your own PC): 11 real-usage validation and the applicant vault / answer
+  library, 12 email + calendar intelligence, 13 company intelligence, 14 AI engine (Pro,
+  API or both), 15 job sourcing at scale, 16 autonomy readiness, 17 autonomous applications,
+  18 communications agent, 19 closed-loop optimization, 1.0, 20 more ATS. PROJECT_STATE.md
+  section 13, with a gap table and objectives coverage.
+- ADR-017: AI for quality, rules for plumbing and guardrails; AI-dependent work waits
+  instead of falling back to templates. Supersedes ADR-006 for judgment steps.
 - `.gitattributes` keeps Linux line endings for shell scripts and Dockerfiles, so Windows
   clones build working images without extra Git options.
 

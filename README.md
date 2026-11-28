@@ -41,18 +41,22 @@ Compose smoke test: see [docs/TESTING.md](docs/TESTING.md).
 | 8 | Application automation, approval mode (Agent 10, Playwright) | Done |
 | 9 | Learning and insights (interview and outcome tracking, Learning Agent, analytics, recommendations) | Done |
 | 10 | Hardening and release readiness (local request guard, approval mode only, API contract, Docker/Compose, backup and restore, agent activity page) | Done |
-| 11 | Real-usage validation: 10–20 real applications, `REAL_WORLD_VALIDATION.md` | Next |
-| 12 | Email + calendar intelligence: replies, interviews, rejections and offers tracked automatically | Planned |
-| 13 | Company intelligence: company research for letters, answers and interview prep | Planned |
-| 14 | Claude layer: Claude Code commands and agents, scheduled under your Pro plan | Planned |
-| 15 | Autonomy readiness: end-to-end tests, auto-preparation, shadow mode, exceptions queue | Planned |
-| 16 | Autonomous applications (Greenhouse, Lever, Ashby), behind evidence gates and a new ADR | Planned |
-| 17 | Closed-loop optimization: the app tunes its own targeting from outcomes | Planned |
-| 1.0 | The fully automated product | Planned |
-| 18 | Workday (1.x) | Planned |
+| 11 | Real-usage validation (10–20 real applications) and the applicant vault / answer library | Next |
+| 12 | Email + calendar intelligence: outcomes, interview times and verification codes read from your inbox; phone push and daily digest | Planned |
+| 13 | Company intelligence: research for letters, "why this company" and a company brief | Planned |
+| 14 | AI engine (ADR-017): AI for every judgment step, worked by your Pro plan (scheduled Claude Code), an API key, or both | Planned |
+| 15 | Job sourcing at scale: hiring companies found automatically | Planned |
+| 16 | Autonomy readiness: E2E tests, onboarding wizard, auto-preparation, shadow mode, exceptions queue | Planned |
+| 17 | Autonomous applications, behind evidence gates and a new ADR | Planned |
+| 18 | Communications agent: routine replies and scheduling sent for you, the rest drafted for one tap | Planned |
+| 19 | Closed-loop optimization: the app tunes itself from outcomes | Planned |
+| 1.0 | The finished product | Planned |
+| 20 | More ATS: Workday and similar (1.x) | Planned |
 
-The goal is end-to-end automation with minimal human intervention, on your own PC. The
-roadmap with exit criteria and the objectives each phase serves is in
+**The finished product:** upload your resume and set your preferences; the app finds
+employers, applies better than you would, reads and answers the email that follows, keeps your
+calendar, and tells you only what needs you, on your own PC. The roadmap with exit criteria,
+the gaps it closes and the objectives each phase serves is in
 [PROJECT_STATE.md](PROJECT_STATE.md#13-roadmap-to-10).
 
 ## Resume intelligence (Phase 4)

@@ -3,7 +3,7 @@
 Status: **not started**. This file is the Phase 11 deliverable: what happened when the app
 was used for 10–20 real applications on Greenhouse, Lever and Ashby, and what was fixed
 because of it. Its findings are the evidence the later phases need, above all autonomous
-applications (Phase 16) and self-tuning (Phase 17): what fails, what still needs a person,
+applications (Phase 17) and self-tuning (Phase 19): what fails, what still needs a person,
 and what converts (PROJECT_STATE.md section 13).
 
 **Anonymised.** This file is committed: no names, contact details, answer texts or resume
@@ -55,8 +55,10 @@ Failed runs by platform and kind (report: "Where automation failed"), and what y
 
 Report: "Answers you edited" and "Answers still marked needs your input". The question key
 says which kind of question (for example `why_company`, `salary`, `experience:<skill>`).
+Every question that recurs here is a candidate for the **applicant vault and answer library**,
+the first Phase 11 fix: answered once, reused automatically.
 
-| Question key | Platform | Times edited | Why the generated answer was not usable | Fix (rule, setting, Phase 13 company facts, Phase 14 Claude) |
+| Question key | Platform | Times edited | Why the generated answer was not usable | Fix (answer library / vault, setting, Phase 13 company facts, Phase 14 AI) |
 |---|---|---|---|---|
 | | | | | |
 
@@ -103,7 +105,8 @@ then add what only you know (confirmation emails, minutes spent, why an answer w
 
 To be written at the end of Phase 11. They should cover:
 - the failure rate per platform, and which failures are fixable;
-- the questions that will always need you, which become the exceptions queue (Phase 15);
+- the questions that will always need you, which become the exceptions queue (Phase 16),
+  and the ones the vault and answer library can take over (Phase 11);
 - whether the score of the jobs you applied to relates to replies, which is the starting
-  point for the Phase 16 threshold;
+  point for the Phase 17 threshold;
 - which inbox messages and calendar invites arrived, which is the test set for Phase 12.
