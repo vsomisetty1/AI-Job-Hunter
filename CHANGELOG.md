@@ -2,6 +2,23 @@
 
 Versions follow the project phases until 1.0 (see PROJECT_STATE.md §13).
 
+## Unreleased
+
+### Added
+- `scripts/validation_report.py`: the Phase 11 real-world validation report, built from the
+  app's own records (automation failures, edited and open answers, unfilled form fields,
+  resume changes vs outcomes), with an anonymised version for `REAL_WORLD_VALIDATION.md`.
+- `REAL_WORLD_VALIDATION.md`: the Phase 11 deliverable template.
+
+### Changed
+- Roadmap: the final product is end-to-end automation with minimal human intervention, on
+  your own PC, with AI through the Claude Pro subscription as far as possible. Phases:
+  11 real-usage validation, 12 email + calendar intelligence, 13 company intelligence,
+  14 Claude layer (Pro), 15 autonomy readiness, 16 autonomous applications, 17 closed-loop
+  optimization, 1.0, 18 Workday (PROJECT_STATE.md section 13, with an objectives-coverage table).
+- `.gitattributes` keeps Linux line endings for shell scripts and Dockerfiles, so Windows
+  clones build working images without extra Git options.
+
 ## 0.10.0 (2026-11-28): hardening and release readiness
 
 ### Security

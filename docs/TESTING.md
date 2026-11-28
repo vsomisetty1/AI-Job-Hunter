@@ -26,7 +26,7 @@ Each phase ships its tests and its CI changes in the same commit as the feature:
 - **CI is extended** when a phase adds something new to verify (Phase 5 added the weekly
   `live-connectors.yml` workflow that runs `tests/live` against the real job boards;
   Phase 8 installs Chromium in the backend job for the browser tests; Phase 10 added the
-  API contract, backup round trip, shellcheck and Docker jobs; Phase 12 adds
+  API contract, backup round trip, shellcheck and Docker jobs; Phase 15 adds
   frontend-through-backend e2e).
 - The phase summary states what is **not** covered.
 
@@ -185,7 +185,7 @@ for compatibility:
 
 `playwright` (Python) is 1.65.2, the latest; `pytest-playwright` was removed in Phase 8 (a
 sync-API plugin nothing used; the browser tests use their own async fixtures). The frontend's
-unused `@playwright/test` was removed in Phase 10; Phase 12 adds it back with the e2e tests.
+unused `@playwright/test` was removed in Phase 10; Phase 15 adds it back with the e2e tests.
 Docker base images: `python:3.14-slim`, `node:26-alpine`, `postgres:19-alpine`.
 
 Re-check these when upgrading.

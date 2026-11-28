@@ -12,11 +12,15 @@ AI Job Hunter is a **personal, single-user job-search agent**. It should:
 2. Discover relevant jobs continuously from company job boards.
 3. Filter and score those jobs against the profile and preferences.
 4. Prepare application packages: tailored resume, cover letter, answers.
-5. Apply in **approval mode**: the app fills the form, the user reviews and confirms each
-   submission. Autonomous mode (above a score threshold, under a daily cap) is a possible
-   post-1.0 goal; it is **not built** and is blocked in the API and the database until a new
-   ADR enables it (ADR-014, ADR-016).
-6. Learn from outcomes to improve targeting.
+5. Apply: today in **approval mode** (the app fills the form, the user confirms each
+   submission); in the final product **autonomously** when every gate passes (Phase 16).
+   Autonomous mode is **not built yet** and is blocked in the API and the database until a
+   new ADR enables it (ADR-014, ADR-016).
+6. Learn from outcomes to improve targeting, and eventually tune itself (Phase 17).
+
+**Final product goal (owner, 2026-11-28): end to end, fully automated, with minimal human
+intervention.** The owner is left with an exceptions queue and a daily digest. Every phase is
+judged by how it moves toward that, without skipping its evidence gates.
 
 It runs on the user's own machine. **It is not a public, multi-user service.**
 
@@ -151,14 +155,16 @@ AI cost.**
    - per-call token and USD cost recorded in `agent_runs`
    - PII minimization: the profile prompts get no name, contact details or links
    - resume text (and, from Phase 6, job text) is treated as untrusted input in every prompt
-4. **Subscription-quality AI runs through Claude Code, not the app.** AI-heavy steps
-   (scoring a shortlist, tailoring, cover letters) are meant to be run by the owner as
-   Claude Code commands under their Pro plan. Those commands read and write through the
-   app's API.
+4. **Subscription-quality AI runs through Claude Code, not the app**, and the owner wants the
+   Pro plan used as far as possible. AI-heavy steps (scoring a shortlist, tailoring, cover
+   letters, company research, email classification) are Claude Code commands under the Pro
+   plan that read and write through the app's API, run by the owner or on a schedule on the
+   owner's PC (headless `claude -p`, Phase 14) from a queue of AI tasks. When Pro's usage
+   limits are reached, the work waits and the pipeline stays rule-based.
 5. **Never wire Claude Pro/Max OAuth or session credentials into the app.**
    Subscription auth is for Claude.ai and Claude Code only.
-6. **Fully automatic AI is opt-in.** Scheduled AI scoring or autonomous applying runs only
-   if the owner adds an API key, ideally with a Console spend cap.
+6. **An API key is an optional fallback**, never required: with `ANTHROPIC_API_KEY` (and a
+   Console spend cap) the app can call Claude itself when the Pro queue cannot keep up.
 
 **Truthfulness rules learned in MVP validation** (apply to any new generator, rule-based or
 Claude):
@@ -236,11 +242,14 @@ The design keeps the door open:
   `source` CHECK update in a migration;
 - a platform adapter slot exists in `automation/platforms/`.
 
-Revisit after 1.0, starting with discovery only (see ADR-008).
+Planned as Phase 18, after autonomy is proven on the simpler platforms, starting with
+discovery only (see ADR-008).
 
 ## Roadmap
 
-The single, current roadmap (with exit criteria) is **PROJECT_STATE.md §13**: Phase 11
-real-use validation in approval mode, Phase 12 end-to-end tests, Phase 13 Claude Code
-commands, then 1.0. After 1.0, each with its own decision: autonomous mode (new ADR),
-Workday discovery, more providers, full-text search, optional multi-user mode.
+The single, current roadmap (with exit criteria and an objectives-coverage table) is
+**PROJECT_STATE.md §13**: 11 real-usage validation, 12 email + calendar intelligence,
+13 company intelligence, 14 Claude layer under the Pro plan, 15 autonomy readiness (E2E
+tests, auto-preparation, shadow mode, exceptions queue), 16 autonomous applications,
+17 closed-loop optimization, then **1.0, the fully automated product**, then 18 Workday.
+It runs only on the owner's PC until a decision to go public.

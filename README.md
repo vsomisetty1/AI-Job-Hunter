@@ -3,8 +3,9 @@
 Personal job-search agent that runs on your own machine: parse a resume, discover jobs
 (Greenhouse, Lever, Ashby), filter and score them (rule-based, optionally with Claude),
 tailor resumes, generate application packages, fill application forms for you to review,
-and learn from your outcomes. Every submission needs your explicit confirmation
-(approval mode); there is no autonomous mode (ADR-014, ADR-016).
+and learn from your outcomes. Today every submission needs your explicit confirmation
+(approval mode; ADR-014, ADR-016). The goal of the final product is end-to-end automation
+with minimal human intervention, reached step by step behind evidence gates (roadmap below).
 
 **Stack:** Next.js 16 + React 19 + TypeScript + Tailwind 4 (Node 26) · FastAPI on Python 3.14 · PostgreSQL 19 · Supabase Storage · Playwright · Claude API · Docker
 
@@ -13,7 +14,8 @@ the roadmap), [AI_CONTEXT.md](AI_CONTEXT.md) (objectives, conventions, AI strate
 [docs/architecture/](docs/architecture/) (ADR-001 to ADR-016).
 
 **First time:** [LOCAL_SETUP.md](LOCAL_SETUP.md) (exact setup steps and checks), then
-[LOCAL_VALIDATION_CHECKLIST.md](LOCAL_VALIDATION_CHECKLIST.md) (resume to first real application).
+[LOCAL_VALIDATION_CHECKLIST.md](LOCAL_VALIDATION_CHECKLIST.md) (resume to first real application)
+and [REAL_WORLD_VALIDATION.md](REAL_WORLD_VALIDATION.md) (Phase 11: your first 10–20 applications).
 
 **Run, back up, release:** [DEPLOYMENT.md](DEPLOYMENT.md) (Docker Compose or native, security
 model), [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md), [RELEASE_READINESS.md](RELEASE_READINESS.md)
@@ -39,13 +41,19 @@ Compose smoke test: see [docs/TESTING.md](docs/TESTING.md).
 | 8 | Application automation, approval mode (Agent 10, Playwright) | Done |
 | 9 | Learning and insights (interview and outcome tracking, Learning Agent, analytics, recommendations) | Done |
 | 10 | Hardening and release readiness (local request guard, approval mode only, API contract, Docker/Compose, backup and restore, agent activity page) | Done |
-| 11 | Real-use validation: real applications in approval mode, outcomes recorded | Next |
-| 12 | End-to-end tests through the frontend (Playwright on the Compose stack) | Planned |
-| 13 | Claude Code commands for AI work under the Pro plan (via the API) | Planned |
-| 1.0 | Release | Planned |
+| 11 | Real-usage validation: 10–20 real applications, `REAL_WORLD_VALIDATION.md` | Next |
+| 12 | Email + calendar intelligence: replies, interviews, rejections and offers tracked automatically | Planned |
+| 13 | Company intelligence: company research for letters, answers and interview prep | Planned |
+| 14 | Claude layer: Claude Code commands and agents, scheduled under your Pro plan | Planned |
+| 15 | Autonomy readiness: end-to-end tests, auto-preparation, shadow mode, exceptions queue | Planned |
+| 16 | Autonomous applications (Greenhouse, Lever, Ashby), behind evidence gates and a new ADR | Planned |
+| 17 | Closed-loop optimization: the app tunes its own targeting from outcomes | Planned |
+| 1.0 | The fully automated product | Planned |
+| 18 | Workday (1.x) | Planned |
 
-The roadmap with exit criteria, and what comes after 1.0 (autonomous mode only behind a
-new ADR, Workday), is in [PROJECT_STATE.md](PROJECT_STATE.md#13-roadmap-to-10).
+The goal is end-to-end automation with minimal human intervention, on your own PC. The
+roadmap with exit criteria and the objectives each phase serves is in
+[PROJECT_STATE.md](PROJECT_STATE.md#13-roadmap-to-10).
 
 ## Resume intelligence (Phase 4)
 
