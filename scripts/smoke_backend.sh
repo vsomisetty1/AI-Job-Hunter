@@ -194,5 +194,15 @@ expect 200 GET "/api/v1/insights/recommendations"
 expect 200 POST "/api/v1/insights/refresh"
 expect 200 GET "/api/v1/insights/history"
 
+# Phase 11 report (scripts/validation_report.py) against the real API: the package
+# approved above must show up as a prepared application.
+REPORT="$(mktemp -d)"
+python "$ROOT/scripts/validation_report.py" --api "$BASE/api/v1" --out "$REPORT" 2>/dev/null \
+  || fail "validation report failed"
+grep -q "| 1 | " "$REPORT/report.md" || fail "validation report lists no application"
+grep -q "Company A" "$REPORT/report-anonymised.md" || fail "anonymised report not written"
+rm -rf "$REPORT"
+echo "ok  validation report"
+
 grep -q "Traceback" "$LOG" && fail "traceback in server log"
 echo "smoke test passed"

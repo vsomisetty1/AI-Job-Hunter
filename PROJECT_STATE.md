@@ -315,8 +315,10 @@ See ADR-016, DEPLOYMENT.md and BACKUP_AND_RECOVERY.md.
 - **Manual, real world:** `scripts/validate_discovery.sh`, `scripts/validate_mvp.py`,
   `scripts/validate_automation.py` (review mode only).
 - **Not covered by automated tests:** a real submission on a live ATS (never done: Phase 11);
-  the browser running the frontend against the real backend (Phase 12); untyped analytics
-  responses (`/insights/summary`, `/companies`, `/boards`, `/resumes`) in the contract.
+  the browser running the frontend against the real backend (Phase 16); untyped analytics
+  responses (`/insights/summary`, `/companies`, `/boards`, `/resumes`) in the contract (Phase 16).
+- **Real-world validation report:** `scripts/validation_report.py` turns the app's records
+  into the Phase 11 tables (unit-tested; run by the smoke script).
 
 ## 10. Technical debt
 
@@ -388,26 +390,83 @@ settings.
 
 | Item | Where it goes |
 |---|---|
-| Real applications in approval mode, outcome recording, fixes from real use | Phase 11 |
-| Frontend-through-backend Playwright tests on the Compose stack | Phase 12 |
-| Claude Code commands for shortlist scoring, tailoring and letters under the Pro plan (via the API) | Phase 13 |
-| Response models for the analytics endpoints (contract coverage) | Phase 12 |
-| Autonomous mode | After 1.0, only with evidence from Phase 11 and a new ADR superseding ADR-014/016 |
-| Workday connector | After 1.0 (ADR-008) |
-| Full-text job search, self-updating company directory | After 1.0 |
+| Real applications, `REAL_WORLD_VALIDATION.md`; applicant vault and answer library (edited answers are not reused today: `question_hash` is stored but never read) | Phase 11 |
+| Reading email and calendar: outcomes, interview times, verification codes, conversation view; phone push and daily digest | Phase 12 |
+| Company research for letters, "why this company" and a company brief | Phase 13 |
+| AI task queue with Pro / API / both engines; Claude Code plugin; AI for every judgment step (ADR-017) | Phase 14 |
+| Automatic discovery of hiring companies' boards (the directory is a static list of 23 today) | Phase 15 |
+| E2E tests, onboarding wizard, auto-preparation, shadow mode, exceptions queue, scheduled backups, wake and catch-up, ATS canaries, kill switch, one-click launcher; analytics response models | Phase 16 |
+| Autonomous submission | Phase 17, new ADR superseding ADR-014/016 |
+| Sending replies: scheduling, follow-ups, thank-you notes, drafts for the rest; interview prep pack | Phase 18, new ADR |
+| Self-tuning from outcomes | Phase 19, new ADR amending ADR-015 |
+| Workday, SmartRecruiters, Workable and similar | Phase 20 (after 1.0) |
+| Full-text job search, hosted or multi-user mode | Later |
 
 ## 13. Roadmap to 1.0
 
 This is the single roadmap; README and AI_CONTEXT point here.
 
+**The finished product (owner, 2026-11-28):** *"I just want to upload my resume and set my
+preferences, and be able to track results and do all actions without having to search through
+emails, think about replies, etc."* The owner provides any information needed once. The app
+finds employers, applies better than the owner would (AI for every judgment step, ADR-017),
+reads and answers the email that follows, keeps the calendar, and tunes itself from the
+results. What still needs the owner, by design: the first setup; CAPTCHAs (never paid solving
+services, which break the sites' terms); a question never seen before (asked once, then kept);
+substantive replies and offers (one tap); the interviews.
+
+Every step is gated by evidence: real use before autonomy, end-to-end tests before unattended
+runs, and a new ADR before any rule that protects the owner is relaxed.
+
+**Decided (2026-11-28):**
+- Runs **only on the owner's PC** until a decision to go public (which needs real
+  authentication first, ADR-004).
+- **AI engine:** the Claude Pro subscription first, through scheduled Claude Code; an API key
+  optional; Pro, API or both (ADR-017). AI-dependent work **waits** when the AI is unavailable;
+  it never falls back to template quality in automated runs.
+- **Job sources:** auto-discovered public boards of hiring companies (Greenhouse, Lever, Ashby,
+  later Workday and similar); no LinkedIn or Indeed scraping (their terms forbid it).
+- **Replies:** routine ones sent automatically (scheduling from the calendar, confirmations,
+  follow-ups after silence, thank-you notes); substantive ones (salary, offers, questions about
+  the owner's background) drafted for one-tap approval.
+- **Reaching the owner:** phone push notifications (for example ntfy) and a daily email digest;
+  nothing becomes reachable from the internet.
+- Still open, decided when Phase 17 starts: the standing-consent policy for legal checkboxes
+  (default: none, so consent questions go to the exceptions queue).
+
 | Step | Scope | Exit criterion |
 |---|---|---|
-| 10. Hardening and release readiness | ADR-016 (done) | CI green including the Docker job; RELEASE_READINESS.md written |
-| 11. Real-use validation | Use the app for real in approval mode: track boards, generate and review packages, fill and **submit** real applications with confirmation, record every reply and interview. Fix what breaks (submit confirmation, CAPTCHA on submit, adapters). Document like AUTOMATION_VALIDATION.md. | At least 10 real confirmed submissions with no wrong or duplicate submission; first statistically gated insights appear |
-| 12. End-to-end tests | Playwright through the frontend against the Compose stack (mock ATS pages, no network); response models for the analytics endpoints | E2E job green in CI on every push |
-| 13. Claude Code command path | `.claude/commands/` for shortlist scoring, tailoring and cover letters through the API, under the owner's Pro plan; never OAuth inside the app (ADR-006) | Commands round-trip through the API; API-side tests |
-| **1.0** | RELEASE_READINESS.md gates all met; version 1.0.0; changelog; tag | Tagged release |
+| 10. Hardening | ADR-016 (done) | CI green including the Docker job (met) |
+| 11. Real-usage validation | 10–20 real applications in approval mode across Greenhouse, Lever and Ashby; `scripts/validation_report.py`; deliverable `REAL_WORLD_VALIDATION.md`. First fix: the **applicant vault and answer library**: answers the owner edits are reused for the same question; standing answers (start date, notice period, address, how you heard, EEO choices, references) are captured once in Settings | ≥10 confirmed submissions, ≥1 per platform, no wrong or duplicate; repeated questions answered from the vault |
+| 12. Email + calendar intelligence | Read-only inbox (IMAP app password; Gmail or Outlook OAuth optional) and calendar, local only. Match messages to applications; classify replies, interview invitations, rejections and offers; calendar invites become interview events with their times; **verification codes** that application forms send by email; a conversation view per application in the app; follow-up reminders; **phone push and daily digest**. Proposed events accepted with one click; unambiguous classes auto-accepted once their measured precision is high enough. Bodies are not stored beyond what the conversation view needs. New ADR | No wrong auto-accepted event on the Phase 11 inbox; the owner no longer opens their email to know where things stand |
+| 13. Company intelligence | Careers, engineering, about and mission pages into a company profile with source URLs (own polite crawler; Firecrawl optional); feeds letters, "why this company" and a company brief. New ADR | "Why this company" no longer template-only; every company fact cites its page |
+| 14. AI engine (ADR-017) | AI task queue; engines **Pro** (scheduled headless Claude Code on the owner's PC, `claude -p` + repo commands), **API key**, or **both**; Claude Code plugin in the repo (`/score-jobs`, `/tailor-resume`, `/generate-package`, `/research-company`, `/review-application`, `/classify-email`, agents: job scout, application writer, application reviewer, company researcher, failure investigator); AI for every judgment step; work waits rather than degrades; prioritised by match and closing date; the truthfulness guard stays deterministic | A scheduled run empties the queue unattended; no AI-dependent step completes without AI; results failing the guard are refused |
+| 15. Job sourcing at scale | Automatic discovery of hiring companies' public boards for the owner's target roles; directory refresh and drift detection; volume control (applications per day and per company) | New relevant companies found and tracked without the owner adding boards |
+| 16. Autonomy readiness | E2E tests (real frontend → backend → Postgres → Chromium against mock ATS pages) in CI and analytics response models; **onboarding wizard** (resume → profile check → preferences → vault → inbox and calendar → engine); **auto-preparation**; **shadow mode** (marks what it would submit while the owner still confirms); **exceptions queue**; scheduled backups; wake/sleep scheduling and catch-up; weekly **ATS canaries** (review-mode runs with a synthetic applicant, `scripts/validate_automation.py`); kill switch; one-click launcher | E2E green on every push; several weeks of shadow mode with no would-be wrong submission and high agreement with the owner |
+| 17. Autonomous applications | Submits on Greenhouse, Lever and Ashby when every gate passes: score above a threshold taken from the Learning data, no missing field or open answer, no CAPTCHA, the consent policy, daily cap, no duplicate per company; everything else to the exceptions queue. New ADR superseding ADR-014/016; migration relaxing the 0006/0008 constraints | No wrong or duplicate autonomous submission; reply rate not below the approval-mode baseline |
+| 18. Communications agent | Sends routine replies (scheduling from calendar availability, booking links, confirmations, follow-ups after silence, thank-you notes); drafts substantive ones for one tap; interview prep pack with each invitation; send permission; audit log of every message sent. New ADR | Routine threads handled end to end; nothing substantive sent without the owner's tap |
+| 19. Closed-loop optimization | The Learning Agent's statistically gated findings adjust the score threshold, targeting and resume/letter variants within set bounds; every change logged and reversible. New ADR amending ADR-015 | Changes stay in bounds, each logged and reversible; outcome rates tracked against the baseline |
+| **1.0** | The finished product: resume and preferences in, everything else automatic, with only exceptions and one-tap decisions left to the owner | Tagged release |
+| 20. More ATS (1.x) | Workday, SmartRecruiters, Workable and similar, including account-based flows | Own ADR (supersedes ADR-008's deferral) |
 
-After 1.0 (each needs its own decision): autonomous mode (only if Phase 11's data shows
-what converts; new ADR; migration relaxing the 0006/0008 constraints; threshold, daily cap,
-kill switch), Workday discovery, more providers, full-text search, multi-user mode.
+Plugins worth adding to Claude Code (they work in the owner's sessions and in the scheduled
+Phase 14 runs, never inside the app itself): Firecrawl (company research), Playwright
+(diagnosing failed form fills on live sites, writing the Phase 16 E2E tests).
+
+### Objectives coverage
+
+Every objective of the finished product and the phases that deliver it, so a missing piece
+shows up as a gap here.
+
+| Objective | Delivered | Planned |
+|---|---|---|
+| Understand the owner from the resume | 4 (parsing, profile) | 11 (vault), 14 (Claude enrichment via Pro) |
+| Find relevant jobs without the owner picking companies | 5 (boards the owner picks, scheduled) | 15 (auto-discovered boards), 20 (more ATS) |
+| Filter and score | 6 (rules, optional Claude) | 14 (AI fit score), 19 (thresholds tuned from outcomes) |
+| Prepare applications better than the owner would | 7 (tailored resume, letter, answers) | 11 (answer library), 13 (company facts), 14 (AI writing) |
+| Apply | 8 (approval mode) | 16 (auto-preparation, shadow mode), 17 (autonomous) |
+| Know what happened without reading email | 9 (manual outcome entry) | 12 (email and calendar) |
+| Handle replies and scheduling without the owner | — | 18 (communications agent) |
+| Prepare the owner for interviews | — | 13 (company brief), 18 (prep pack) |
+| Learn and improve | 9 (gated insights) | 19 (closed loop) |
+| Run unattended, reach the owner only when needed | 10 (backups, containers) | 12 (push and digest), 16 (exceptions queue, canaries, kill switch, wake) |

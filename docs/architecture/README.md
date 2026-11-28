@@ -23,3 +23,4 @@ ADR that supersedes the old one; don't rewrite history.
 | [014](ADR-014.md) | Application automation in approval mode, by meaning, with checkpoints (Phase 8) |
 | [015](ADR-015.md) | Learning from your own outcomes, with statistical gates (Phase 9) |
 | [016](ADR-016.md) | Hardening for release: local request guard, approval mode only, API contract, containers, backups (Phase 10) |
+| [017](ADR-017.md) | AI for quality, rules for plumbing and guardrails; AI work waits instead of degrading; Pro / API / both engines (Phase 14) |

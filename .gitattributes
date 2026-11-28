@@ -1,0 +1,7 @@
+# Normalise text files; keep Linux line endings for files that run inside the Linux
+# containers or under bash, so a Windows clone (core.autocrlf=true) still builds working
+# images and runs the scripts.
+* text=auto
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.py text eol=lf

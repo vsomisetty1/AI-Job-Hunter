@@ -8,15 +8,25 @@ with [PROJECT_STATE.md](PROJECT_STATE.md), which covers what exists today, and t
 
 AI Job Hunter is a **personal, single-user job-search agent**. It should:
 
-1. Understand the user from their resume: parse it, then build a career profile.
-2. Discover relevant jobs continuously from company job boards.
+1. Understand the user from their resume (and, once, everything forms ask: the applicant
+   vault), then build a career profile.
+2. Find relevant jobs continuously, without the user picking companies (Phase 15).
 3. Filter and score those jobs against the profile and preferences.
-4. Prepare application packages: tailored resume, cover letter, answers.
-5. Apply in **approval mode**: the app fills the form, the user reviews and confirms each
-   submission. Autonomous mode (above a score threshold, under a daily cap) is a possible
-   post-1.0 goal; it is **not built** and is blocked in the API and the database until a new
-   ADR enables it (ADR-014, ADR-016).
-6. Learn from outcomes to improve targeting.
+4. Prepare applications better than the user would: tailored resume, cover letter, answers,
+   with AI for every judgment step (ADR-017).
+5. Apply: today in **approval mode** (the app fills the form, the user confirms each
+   submission); in the final product **autonomously** when every gate passes (Phase 17).
+   Autonomous mode is **not built yet** and is blocked in the API and the database until a
+   new ADR enables it (ADR-014, ADR-016).
+6. Handle what follows: read replies and invitations (Phase 12), answer routine ones and
+   schedule interviews (Phase 18), prepare the user for interviews.
+7. Learn from outcomes to improve targeting, and eventually tune itself (Phase 19).
+
+**The finished product (owner, 2026-11-28):** *"I just want to upload my resume and set my
+preferences, and be able to track results and do all actions without having to search through
+emails, think about replies, etc."* The owner is left with an exceptions queue, one-tap
+decisions, a daily digest and the interviews. Every phase is judged by how it moves toward
+that, without skipping its evidence gates.
 
 It runs on the user's own machine. **It is not a public, multi-user service.**
 
@@ -48,9 +58,12 @@ hardening. The roadmap to 1.0 is in PROJECT_STATE.md §13.
    rebinding), cross-site writes refused (CSRF), no framing.
 5. **In-process jobs** (ADR-005): APScheduler plus a background task manager, with one worker.
    Startup recovers interrupted work.
-6. **Deterministic first, AI optional** (ADR-006). Every feature works without Claude.
-   Claude improves quality where it is cheap and safe, is cached and cost-tracked, and
-   receives the minimum personal data.
+6. **AI for quality, rules for plumbing and guardrails** (ADR-017, superseding ADR-006 for
+   judgment steps). Claude does every judgment step (fit score, tailoring, letters, answers,
+   research, email); rules do discovery, filtering, field filling from known facts and every
+   guardrail (truthfulness, submission gates, caps). AI-dependent work **waits** when no AI is
+   available; it never falls back to template quality in automated runs. Claude stays
+   cached, cost-tracked and receives the minimum personal data (ADR-006).
 7. **Treat every external input as hostile** (ADR-007). Uploads are validated and
    extracted in a sandbox. Job-board HTML is reduced to text, and URLs are checked
    before they are linked.
@@ -133,16 +146,15 @@ hardening. The roadmap to 1.0 is in PROJECT_STATE.md §13.
 
 ## AI integration strategy
 
-**Goal: the app costs nothing to run, and the owner's Claude Pro subscription is the only
-AI cost.**
+**Goal: the best applications AI can write, with the owner's Claude Pro subscription as the
+main AI engine and an API key as an option (ADR-017).**
 
-1. **Automatic work is deterministic.** Discovery, normalization, dedup, filtering and
-   baseline scoring use no tokens.
-2. **The Claude API is optional** (`ANTHROPIC_API_KEY`). When it is set, the app uses it
-   only where quality clearly improves:
-   - enriching weak resume sections
-   - profile inference and career analysis
-   - (later) scoring a shortlist and writing tailored text
+1. **Plumbing is deterministic.** Discovery, normalization, dedup, filtering and the first
+   rough score use no tokens; they decide which jobs are worth the AI's time.
+2. **Judgment steps use AI.** Today the API path (`ANTHROPIC_API_KEY`) is optional and used
+   for weak resume sections, profile inference and career analysis, shortlist scoring and
+   reworded text. From Phase 14 every judgment step goes through one AI task queue, worked by
+   Pro, an API key, or both.
 3. **API calls are disciplined:**
    - structured outputs into Pydantic models
    - SDK retries
@@ -151,14 +163,18 @@ AI cost.**
    - per-call token and USD cost recorded in `agent_runs`
    - PII minimization: the profile prompts get no name, contact details or links
    - resume text (and, from Phase 6, job text) is treated as untrusted input in every prompt
-4. **Subscription-quality AI runs through Claude Code, not the app.** AI-heavy steps
-   (scoring a shortlist, tailoring, cover letters) are meant to be run by the owner as
-   Claude Code commands under their Pro plan. Those commands read and write through the
-   app's API.
+4. **Subscription-quality AI runs through Claude Code, not the app**, and the owner wants the
+   Pro plan used as far as possible. AI-heavy steps (scoring a shortlist, tailoring, cover
+   letters, company research, email classification) are Claude Code commands under the Pro
+   plan that read and write through the app's API, run by the owner or on a schedule on the
+   owner's PC (headless `claude -p`, Phase 14) from a queue of AI tasks. When Pro's usage
+   limits are reached, AI-dependent work waits in the queue; plumbing keeps running.
 5. **Never wire Claude Pro/Max OAuth or session credentials into the app.**
    Subscription auth is for Claude.ai and Claude Code only.
-6. **Fully automatic AI is opt-in.** Scheduled AI scoring or autonomous applying runs only
-   if the owner adds an API key, ideally with a Console spend cap.
+6. **An API key is optional**: with `ANTHROPIC_API_KEY` (and a Console spend cap) the app
+   can work the queue itself, alone or when Pro cannot keep up. If the owner later releases
+   the app publicly, self-hosters use their own Pro/Max through their own Claude Code or their
+   own key; a hosted service could use API keys only.
 
 **Truthfulness rules learned in MVP validation** (apply to any new generator, rule-based or
 Claude):
@@ -187,7 +203,8 @@ Claude):
   database enforces it (`application_submissions.mode`, `settings.application_mode` and
   `applications.application_mode` = APPROVAL_MODE, `confirmed_at` before submitting), and the
   settings API refuses the autonomous fields. Do not add a code path that submits otherwise
-  without a new ADR.
+  without a new ADR (planned for Phase 17). Sending email on the owner's behalf likewise
+  needs its own ADR first (Phase 18: routine replies sent, substantive ones one tap).
 - Find fields by meaning (labels, ARIA, legends, nearby text), never by hard-coded
   selectors; platform adapters hold only what is truly platform-specific.
 - Never guess: no fact, no answer; never type a "needs review" package answer; never tick
@@ -236,11 +253,14 @@ The design keeps the door open:
   `source` CHECK update in a migration;
 - a platform adapter slot exists in `automation/platforms/`.
 
-Revisit after 1.0, starting with discovery only (see ADR-008).
+Planned as Phase 20, after autonomy is proven on the simpler platforms, starting with
+discovery only (see ADR-008).
 
 ## Roadmap
 
-The single, current roadmap (with exit criteria) is **PROJECT_STATE.md §13**: Phase 11
-real-use validation in approval mode, Phase 12 end-to-end tests, Phase 13 Claude Code
-commands, then 1.0. After 1.0, each with its own decision: autonomous mode (new ADR),
-Workday discovery, more providers, full-text search, optional multi-user mode.
+The single, current roadmap (with exit criteria, the gaps it closes and an
+objectives-coverage table) is **PROJECT_STATE.md §13**: 11 real-usage validation and the
+applicant vault, 12 email + calendar intelligence, 13 company intelligence, 14 AI engine
+(ADR-017), 15 job sourcing at scale, 16 autonomy readiness, 17 autonomous applications,
+18 communications agent, 19 closed-loop optimization, then **1.0, the finished product**,
+then 20 more ATS. It runs only on the owner's PC until a decision to go public.

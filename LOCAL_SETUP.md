@@ -23,19 +23,13 @@ git clone https://github.com/vsomisetty1/AI-Job-Hunter.git
 cd AI-Job-Hunter
 ```
 
-Version 0.10.0 (the version these guides describe) is on the branch
-`claude/amazing-brahmagupta-evi6wd` until it is merged into `main`. Check which version you
-have:
+Check that you have version 0.10.0 or newer (the version these guides describe):
 
 ```bash
 grep '^version' backend/pyproject.toml
 ```
 
-If it prints anything older than `version = "0.10.0"`, switch to the branch:
-
-```bash
-git checkout claude/amazing-brahmagupta-evi6wd
-```
+Already cloned an older copy? Update it with `git pull`.
 
 ## 2. Required software
 

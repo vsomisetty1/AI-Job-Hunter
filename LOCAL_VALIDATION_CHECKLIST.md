@@ -242,8 +242,16 @@ After submitting:
 
 ## 9. Record the result
 
-This first real submission is the open item that matters most for 1.0 (RELEASE_READINESS.md,
-section 4). For each of your first applications, note:
+This first real submission starts Phase 11 (real-usage validation). Record your first 10–20
+applications in [REAL_WORLD_VALIDATION.md](REAL_WORLD_VALIDATION.md). Most of its numbers come
+from the app itself:
+
+```bash
+python3 scripts/validation_report.py --anonymised
+```
+
+It writes the full (personal) report to `validation-output/real-world/` and prints tables you
+can paste into REAL_WORLD_VALIDATION.md. For things the app cannot see, note per application:
 
 | Job and platform | Fields filled / left for you | Fixes you made in review | CAPTCHA? | Result (submitted / not confirmed / failed + reason) | Confirmation email? |
 |---|---|---|---|---|---|

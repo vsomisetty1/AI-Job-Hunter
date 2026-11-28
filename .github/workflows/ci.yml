@@ -67,13 +67,13 @@ jobs:
         run: python -m playwright install --with-deps chromium
 
       - name: Lint (incl. security rules)
-        run: ruff check app tests migrations ../scripts/gen_api_contract.py
+        run: ruff check app tests migrations ../scripts/gen_api_contract.py ../scripts/validation_report.py
 
       - name: Dependency vulnerability audit
         run: pip-audit -r requirements.txt --progress-spinner off
 
       - name: Format check
-        run: ruff format --check app tests migrations ../scripts/gen_api_contract.py
+        run: ruff format --check app tests migrations ../scripts/gen_api_contract.py ../scripts/validation_report.py
 
       - name: API contract is current (frontend/src/types/api.gen.ts)
         run: python ../scripts/gen_api_contract.py --check
